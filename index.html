@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetirEconomist · 주가 차트</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap">
+<style>
+:root {
+  --bg: #0D1117; --sf: #161B22; --sf2: #21262D; --bd: #30363D;
+  --ac: #58A6FF; --tx: #C9D1D9; --mu: #7D8590;
+  --dn: #F85149;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+  min-height: 100vh;
+  font-size: 13px;
+}
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(13,17,23,.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--bd);
+  padding: 0 24px;
+  height: 54px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo {
+  font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+  color: var(--ac); flex-shrink: 0; letter-spacing: .05em;
+}
+.add-row { display: flex; gap: 7px; flex: 1; max-width: 420px; }
+.add-row input {
+  flex: 1; min-width: 0;
+  background: var(--sf2); border: 1px solid var(--bd); border-radius: 6px;
+  padding: 6px 10px; color: var(--tx);
+  font-family: 'Space Mono', monospace; font-size: 11px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.add-row input:focus {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px rgba(88,166,255,.18);
+}
+.add-row input::placeholder { color: var(--mu); }
+.btn {
+  flex-shrink: 0; background: var(--ac); color: #000;
+  font-size: 11px; font-weight: 700; border: none; border-radius: 6px;
+  padding: 6px 13px; cursor: pointer; transition: opacity .15s;
+}
+.btn:hover { opacity: .8; }
+.hint { font-size: 11px; color: var(--mu); flex-shrink: 0; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+  padding: 20px 24px;
+}
+.card {
+  background: var(--sf); border: 1px solid var(--bd);
+  border-radius: 10px; overflow: hidden; position: relative;
+}
+.card-hd {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--bd);
+}
+.ticker {
+  font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700;
+  color: var(--ac); letter-spacing: .04em; flex: 1;
+}
+.stock-name { font-size: 11px; color: var(--mu); }
+.rm-btn {
+  background: none; border: none; color: var(--mu);
+  cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 5px;
+  border-radius: 4px; transition: color .15s; opacity: .5;
+}
+.rm-btn:hover { color: var(--dn); opacity: 1; }
+.tv-wrap { height: 300px; }
+.empty {
+  grid-column: 1/-1; text-align: center; padding: 80px 24px; color: var(--mu);
+}
+.empty h2 { font-size: 17px; margin-bottom: 10px; color: var(--tx); }
+@media (max-width: 600px) {
+  .site-header { padding: 0 16px; height: auto; flex-wrap: wrap; padding-block: 10px; gap: 8px; }
+  .hint { display: none; }
+  .grid { padding: 12px 16px; grid-template-columns: 1fr; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">RETIRECONOMIST</div>
+  <div class="add-row">
+    <input id="symInput" type="text" autocomplete="off"
+      placeholder="종목 추가: AAPL · 005930 · SP:SPX"
+      onkeydown="if(event.key==='Enter')addStock()">
+    <button class="btn" onclick="addStock()">+ 추가</button>
+  </div>
+  <span class="hint">KRX / NASDAQ / NYSE / SP</span>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+const DEFAULTS = [
+  { sym: 'KRX:KOSPI',   name: 'KOSPI 지수' },
+  { sym: 'KRX:005930',  name: '삼성전자' },
+  { sym: 'KRX:000660',  name: 'SK하이닉스' },
+  { sym: 'SP:SPX',      name: 'S&P 500' },
+  { sym: 'NASDAQ:NVDA', name: 'NVIDIA' },
+  { sym: 'NASDAQ:AAPL', name: 'Apple' },
+];
+
+let stocks = (() => {
+  try { return JSON.parse(localStorage.getItem('re_stocks_v1') || 'null') || DEFAULTS; }
+  catch { return DEFAULTS; }
+})();
+
+function save() {
+  try { localStorage.setItem('re_stocks_v1', JSON.stringify(stocks)); } catch {}
+}
+
+let uid = 0;
+
+function normalise(raw) {
+  const s = raw.trim().toUpperCase();
+  if (s.includes(':')) return s;
+  if (/^\d{6}$/.test(s)) return 'KRX:' + s;
+  return 'NASDAQ:' + s;
+}
+
+function addStock() {
+  const inp = document.getElementById('symInput');
+  const sym = normalise(inp.value);
+  if (!inp.value.trim()) return;
+  if (stocks.some(s => s.sym === sym)) {
+    inp.style.borderColor = 'var(--dn)';
+    setTimeout(() => inp.style.borderColor = '', 1200);
+    return;
+  }
+  stocks.push({ sym, name: '' });
+  save(); inp.value = ''; render();
+}
+
+function removeStock(sym) {
+  stocks = stocks.filter(s => s.sym !== sym);
+  save(); render();
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  if (!stocks.length) {
+    grid.innerHTML = `<div class="empty">
+      <h2>종목을 추가해 보세요</h2>
+      <p>위 검색창에 종목 코드를 입력하세요. 예: <code>AAPL</code>, <code>005930</code>, <code>SP:SPX</code></p>
+    </div>`;
+    return;
+  }
+
+  stocks.forEach(({ sym, name }) => {
+    const id = 'tv_' + (++uid);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-hd">
+        <span class="ticker">${sym}</span>
+        ${name ? `<span class="stock-name">${name}</span>` : ''}
+        <button class="rm-btn" onclick="removeStock('${sym}')" title="제거">×</button>
+      </div>
+      <div class="tv-wrap" id="${id}"></div>
+    `;
+    grid.appendChild(card);
+
+    new TradingView.widget({
+      container_id: id,
+      autosize: true,
+      symbol: sym,
+      interval: 'D',
+      timezone: 'Asia/Seoul',
+      theme: 'dark',
+      style: '1',
+      locale: 'kr',
+      enable_publishing: false,
+      allow_symbol_change: false,
+      withdateranges: true,
+      hide_top_toolbar: false,
+      hide_legend: true,
+      save_image: false,
+      range: '3M',
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
