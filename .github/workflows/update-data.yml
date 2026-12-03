@@ -17,9 +17,6 @@ jobs:
         with:
           ref: claude/add-powershell-install-Z7djO   # GitHub Pages serves from this branch
 
-      - name: Install dependencies
-        run: pip install yfinance --quiet
-
       - name: Fetch stock data
         run: python3 scripts/update_data.py
 
