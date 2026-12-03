@@ -4,50 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RetirEconomist · 한국 주식</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap">
 <style>
+:root { --bg:#0D1117; --sf:#161B22; --sf2:#21262D; --bd:#30363D; --ac:#3FB950; --tx:#C9D1D9; --mu:#7D8590; --up:#3FB950; --dn:#F85149; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #0D1117; color: #C9D1D9; font-family: 'Inter', sans-serif; min-height: 100vh; font-size: 13px; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--tx); min-height: 100vh; font-size: 13px; }
 .hd {
   position: sticky; top: 0; z-index: 50;
   background: rgba(13,17,23,.95); backdrop-filter: blur(14px);
-  border-bottom: 1px solid #30363D;
+  border-bottom: 1px solid var(--bd);
   padding: 0 24px; height: 54px;
   display: flex; align-items: center; gap: 12px;
 }
 .logo { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: #58A6FF; flex-shrink: 0; letter-spacing: .05em; }
-.row { display: flex; gap: 7px; flex: 1; max-width: 420px; }
+.row { display: flex; gap: 7px; flex: 1; max-width: 400px; }
 .row input {
-  flex: 1; min-width: 0; background: #21262D; border: 1px solid #30363D;
-  border-radius: 6px; padding: 6px 10px; color: #C9D1D9;
+  flex: 1; min-width: 0; background: var(--sf2); border: 1px solid var(--bd);
+  border-radius: 6px; padding: 6px 10px; color: var(--tx);
   font-family: 'Space Mono', monospace; font-size: 11px; outline: none;
   transition: border-color .15s;
 }
-.row input:focus { border-color: #3FB950; }
-.row input::placeholder { color: #7D8590; }
-.btn { flex-shrink: 0; background: #3FB950; color: #000; font-size: 11px; font-weight: 700; border: none; border-radius: 6px; padding: 6px 13px; cursor: pointer; }
+.row input:focus { border-color: var(--ac); }
+.row input::placeholder { color: var(--mu); }
+.btn { flex-shrink: 0; background: var(--ac); color: #000; font-size: 11px; font-weight: 700; border: none; border-radius: 6px; padding: 6px 13px; cursor: pointer; }
 .btn:hover { opacity: .8; }
+.upd { font-size: 10px; color: var(--mu); white-space: nowrap; }
 .nav-link {
   margin-left: auto; font-size: 11px; font-weight: 600; white-space: nowrap;
   color: #58A6FF; text-decoration: none;
   border: 1px solid #58A6FF; border-radius: 5px; padding: 4px 10px;
 }
 .nav-link:hover { background: rgba(88,166,255,.12); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px; padding: 18px 24px; }
-.card { background: #161B22; border: 1px solid #30363D; border-radius: 10px; overflow: hidden; }
-.card-hd { display: flex; align-items: center; padding: 9px 12px; border-bottom: 1px solid #21262D; gap: 8px; }
-.tk { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; color: #3FB950; flex: 1; letter-spacing: .03em; }
-.rm { background: none; border: none; color: #7D8590; cursor: pointer; font-size: 17px; padding: 1px 5px; border-radius: 4px; opacity: .5; transition: color .15s; }
-.rm:hover { color: #F85149; opacity: 1; }
-.widget-wrap { height: 300px; }
-.tradingview-widget-container { height: 100%; width: 100%; }
-.tradingview-widget-container__widget { height: 100%; width: 100%; }
-.empty { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: #7D8590; }
-.empty h2 { font-size: 17px; margin-bottom: 8px; color: #C9D1D9; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; padding: 18px 24px; }
+.card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; }
+.card-hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--bd); }
+.tk { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: var(--ac); letter-spacing: .03em; }
+.nm { font-size: 10px; color: var(--mu); }
+.rm { margin-left: auto; background: none; border: none; color: var(--mu); cursor: pointer; font-size: 17px; padding: 1px 5px; border-radius: 4px; opacity: .5; transition: color .15s; }
+.rm:hover { color: var(--dn); opacity: 1; }
+.pr-box { margin-left: auto; text-align: right; }
+.pr { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ch { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.up { color: var(--up); } .dn { color: var(--dn); }
+.cv { height: 200px; }
+.spin { height: 200px; display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 11px; }
+.err { padding: 20px 12px; font-size: 11px; color: var(--mu); text-align: center; line-height: 1.8; }
+.empty { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: var(--mu); }
+.empty h2 { font-size: 17px; margin-bottom: 8px; color: var(--tx); }
 @media (max-width: 600px) {
   .hd { padding: 0 14px; height: auto; flex-wrap: wrap; padding-block: 10px; gap: 8px; }
-  .grid { grid-template-columns: 1fr; padding: 12px 14px; gap: 10px; }
-  .nav-link { font-size: 10px; }
+  .grid { padding: 12px 14px; grid-template-columns: 1fr; gap: 10px; }
+  .upd { display: none; }
 }
 </style>
 </head>
@@ -55,141 +62,170 @@ body { background: #0D1117; color: #C9D1D9; font-family: 'Inter', sans-serif; mi
 <header class="hd">
   <div class="logo">RETIRECONOMIST</div>
   <div class="row">
-    <input id="inp" type="text" autocomplete="off" placeholder="005930 · 035420 · KOSPI"
+    <input id="inp" type="text" autocomplete="off"
+      placeholder="005930 · 035420 · 000270"
       onkeydown="if(event.key==='Enter')addStock()">
     <button class="btn" onclick="addStock()">+ 추가</button>
   </div>
+  <span class="upd" id="upd"></span>
   <a href="index.html" class="nav-link">← 미국 주식</a>
 </header>
 <main class="grid" id="grid"></main>
 
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 const DEFAULTS = ['^KS11', '005930', '000660', '005380'];
-const LS_KEY = 'kr_stocks_v1';
+const LS_KEY = 'kr_stocks_v2';
 
-// Well-known Korean stock names
 const LABELS = {
-  '^KS11':  'KOSPI 지수',
-  'KOSPI':  'KOSPI 지수',
-  '^KQ11':  'KOSDAQ 지수',
-  'KOSDAQ': 'KOSDAQ 지수',
-  '005930': '삼성전자',
-  '000660': 'SK하이닉스',
-  '005380': '현대차',
-  '000270': '기아',
-  '035420': 'NAVER',
-  '035720': '카카오',
-  '005490': 'POSCO홀딩스',
-  '006400': '삼성SDI',
-  '051910': 'LG화학',
-  '066570': 'LG전자',
-  '028260': '삼성물산',
-  '012330': '현대모비스',
-  '207940': '삼성바이오',
-  '068270': '셀트리온',
-  '003550': 'LG',
-  '034730': 'SK㈜',
-  '096770': 'SK이노베이션',
+  '^KS11':  { code: '^KS11',    name: 'KOSPI 지수' },
+  '^KQ11':  { code: '^KQ11',    name: 'KOSDAQ 지수' },
+  'KOSPI':  { code: '^KS11',    name: 'KOSPI 지수' },
+  'KOSDAQ': { code: '^KQ11',    name: 'KOSDAQ 지수' },
+  '005930': { code: '005930.KS', name: '삼성전자' },
+  '000660': { code: '000660.KS', name: 'SK하이닉스' },
+  '005380': { code: '005380.KS', name: '현대차' },
+  '000270': { code: '000270.KS', name: '기아' },
+  '035420': { code: '035420.KS', name: 'NAVER' },
+  '035720': { code: '035720.KS', name: '카카오' },
+  '005490': { code: '005490.KS', name: 'POSCO홀딩스' },
+  '207940': { code: '207940.KS', name: '삼성바이오' },
+  '006400': { code: '006400.KS', name: '삼성SDI' },
+  '051910': { code: '051910.KS', name: 'LG화학' },
+  '066570': { code: '066570.KS', name: 'LG전자' },
+  '068270': { code: '068270.KS', name: '셀트리온' },
+  '028260': { code: '028260.KS', name: '삼성물산' },
+  '012330': { code: '012330.KS', name: '현대모비스' },
 };
 
-// Convert Korean stock codes to TradingView KRX symbols
-function tvSymbol(raw) {
-  const upper = raw.trim().toUpperCase();
-  // Known index symbols
-  if (upper === '^KS11' || upper === 'KOSPI') return 'KRX:KOSPI';
-  if (upper === '^KQ11' || upper === 'KOSDAQ') return 'KRX:KOSDAQ';
-  // 6-digit Korean stock code (pure number)
-  if (/^\d{6}$/.test(upper)) return 'KRX:' + upper;
-  // Yahoo Finance format: 005930.KS → KRX:005930
-  const ksMatch = upper.match(/^(\d{6})\.KS$/);
-  if (ksMatch) return 'KRX:' + ksMatch[1];
-  // Already has exchange prefix or unknown — pass through
-  return upper;
+// Normalize user input → canonical key (6-digit or ^KS11/^KQ11)
+function normalize(raw) {
+  const u = raw.trim().toUpperCase();
+  if (u === 'KOSPI') return '^KS11';
+  if (u === 'KOSDAQ') return '^KQ11';
+  // Yahoo Finance format: 005930.KS → 005930
+  const m = u.match(/^(\d{6})\.KS$/);
+  if (m) return m[1];
+  return u;
 }
 
-// Display label: prefer friendly name, fallback to raw
-function tvLabel(raw) {
-  const upper = raw.trim().toUpperCase();
-  // Strip .KS suffix for lookup
-  const code = upper.replace(/\.KS$/, '');
-  return LABELS[code] || LABELS[upper] || raw.trim().toUpperCase();
+// data.json lookup key: 005930 → 005930.KS
+function dataKey(key) {
+  if (/^\d{6}$/.test(key)) return key + '.KS';
+  return key;
 }
+
+function label(key) { return LABELS[key] || { code: dataKey(key), name: key }; }
 
 function load() {
   try { return JSON.parse(localStorage.getItem(LS_KEY)) || DEFAULTS; } catch { return DEFAULTS; }
 }
-function save(list) {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch {}
-}
+function save(arr) { try { localStorage.setItem(LS_KEY, JSON.stringify(arr)); } catch {} }
 
 let list = load();
+let stockData = {};
+const charts = {};
 
-function createWidget(sym) {
-  const cfg = {
-    autosize: true,
-    symbol: tvSymbol(sym),
-    interval: "D",
-    timezone: "Asia/Seoul",
-    theme: "dark",
-    style: "1",
-    locale: "kr",
-    range: "3M",
-    hide_top_toolbar: true,
-    hide_legend: true,
-    allow_symbol_change: false,
-    save_image: false,
-    calendar: false,
-    support_host: "https://www.tradingview.com"
-  };
-  const wrap = document.createElement('div');
-  wrap.className = 'widget-wrap';
-  const container = document.createElement('div');
-  container.className = 'tradingview-widget-container';
-  const widget = document.createElement('div');
-  widget.className = 'tradingview-widget-container__widget';
-  const script = document.createElement('script');
-  script.type = 'text/javascript';
-  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  script.async = true;
-  script.textContent = JSON.stringify(cfg);
-  container.appendChild(widget);
-  container.appendChild(script);
-  wrap.appendChild(container);
-  return wrap;
+function destroyChart(key) {
+  if (charts[key]) { try { charts[key].remove(); } catch {} delete charts[key]; }
 }
 
-function render() {
-  const grid = document.getElementById('grid');
-  grid.innerHTML = '';
-  if (!list.length) {
-    grid.innerHTML = '<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: 005930 · 035420 · KOSPI · 000660</p></div>';
+function drawCandlestick(container, pts) {
+  const up = '#3FB950', dn = '#F85149';
+  const chart = LightweightCharts.createChart(container, {
+    autoSize: true,
+    layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#7D8590', fontSize: 10 },
+    grid: { vertLines: { visible: false }, horzLines: { color: '#21262D' } },
+    rightPriceScale: { visible: false },
+    leftPriceScale: { visible: false },
+    timeScale: { borderColor: '#30363D', barSpacing: 5, fixLeftEdge: true, fixRightEdge: true },
+    handleScroll: false, handleScale: false,
+  });
+  const s = chart.addCandlestickSeries({
+    upColor: up, downColor: dn, borderVisible: false, wickUpColor: up, wickDownColor: dn
+  });
+  s.setData(pts.map(p => ({ time: p.t, open: p.o, high: p.h, low: p.l, close: p.c })));
+  chart.timeScale().fitContent();
+  return chart;
+}
+
+async function loadData() {
+  try {
+    const r = await fetch('./data.json?t=' + Math.floor(Date.now() / 300000));
+    if (!r.ok) return;
+    const j = await r.json();
+    stockData = j.stocks || {};
+    if (j.updated) {
+      const d = new Date(j.updated);
+      document.getElementById('upd').textContent =
+        '업데이트: ' + d.toLocaleString('ko', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+  } catch {}
+}
+
+function fillCard(card, key) {
+  const info = label(key);
+  const d = stockData[info.code];
+  const cvDiv = card.querySelector('.cv');
+  destroyChart(key);
+
+  if (!d || !d.pts || d.pts.length < 2 || !d.pts[0].t) {
+    cvDiv.innerHTML = `<div class="err">데이터 없음<br><small style="opacity:.6">GitHub Actions 자동 업데이트 대기 중 (일 2회)<br>종목코드: ${info.code}</small></div>`;
     return;
   }
-  list.forEach((sym, i) => {
+
+  const isUp = d.price >= d.prev;
+  const pct = ((d.price - d.prev) / d.prev * 100).toFixed(2);
+  card.querySelector('.pr').textContent = d.price.toLocaleString('ko', { maximumFractionDigits: 2 });
+  const chEl = card.querySelector('.ch');
+  chEl.textContent = (isUp ? '▲ +' : '▼ ') + pct + '%';
+  chEl.className = 'ch ' + (isUp ? 'up' : 'dn');
+
+  cvDiv.innerHTML = '';
+  requestAnimationFrame(() => { charts[key] = drawCandlestick(cvDiv, d.pts); });
+}
+
+async function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  await loadData();
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: 005930 · 035420 · 000270 · KOSPI</p></div>';
+    return;
+  }
+
+  list.forEach((key, i) => {
+    const info = label(key);
     const card = document.createElement('div');
     card.className = 'card';
-    const hd = document.createElement('div');
-    hd.className = 'card-hd';
-    hd.innerHTML = `<span class="tk">${tvLabel(sym)}</span><button class="rm" title="제거" onclick="removeStock(${i})">×</button>`;
-    card.appendChild(hd);
-    card.appendChild(createWidget(sym));
+    card.innerHTML = `
+      <div class="card-hd">
+        <div>
+          <div class="tk">${info.name}</div>
+          <div class="nm">${info.code}</div>
+        </div>
+        <div class="pr-box"><div class="pr">—</div><div class="ch" style="color:var(--mu)">—</div></div>
+        <button class="rm" title="제거" onclick="removeStock(${i})">×</button>
+      </div>
+      <div class="cv"><div class="spin">로딩 중…</div></div>
+    `;
     grid.appendChild(card);
+    fillCard(card, key);
   });
 }
 
 function addStock() {
   const inp = document.getElementById('inp');
-  const v = inp.value.trim();
-  if (!v) return;
-  const upper = v.toUpperCase().replace(/\.KS$/, '');
-  // Normalize for dedup: strip .KS, uppercase
-  if (list.map(s => s.toUpperCase().replace(/\.KS$/, '')).includes(upper)) {
+  const key = normalize(inp.value);
+  if (!key) return;
+  if (list.map(normalize).includes(key)) {
     inp.style.borderColor = '#F85149';
     setTimeout(() => inp.style.borderColor = '', 1200);
+    inp.value = '';
     return;
   }
-  // Store 6-digit code (without .KS), or the raw value for non-numeric
-  list.push(/^\d{6}$/.test(upper) ? upper : v.trim());
+  list.push(key);
   save(list);
   inp.value = '';
   render();

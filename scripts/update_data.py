@@ -7,13 +7,30 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/
 ctx = ssl.create_default_context()
 
 STOCKS = [
-    {"sym": "^KS11",     "name": "KOSPI 지수",   "code": "KOSPI"},
-    {"sym": "005930.KS", "name": "삼성전자",      "code": "005930"},
-    {"sym": "000660.KS", "name": "SK하이닉스",    "code": "000660"},
-    {"sym": "SPY",       "name": "S&P 500 (SPY)", "code": "NAS:SPY"},
-    {"sym": "NVDA",      "name": "NVIDIA",         "code": "NAS:NVDA"},
-    {"sym": "AAPL",      "name": "Apple",           "code": "NAS:AAPL"},
-    {"sym": "TSLA",      "name": "Tesla",           "code": "NAS:TSLA"},
+    # 지수
+    {"sym": "^KS11",     "name": "KOSPI 지수",        "code": "KOSPI"},
+    {"sym": "^KQ11",     "name": "KOSDAQ 지수",        "code": "KOSDAQ"},
+    # 대형주
+    {"sym": "005930.KS", "name": "삼성전자",           "code": "005930"},
+    {"sym": "000660.KS", "name": "SK하이닉스",         "code": "000660"},
+    {"sym": "005380.KS", "name": "현대차",             "code": "005380"},
+    {"sym": "000270.KS", "name": "기아",               "code": "000270"},
+    {"sym": "207940.KS", "name": "삼성바이오로직스",   "code": "207940"},
+    {"sym": "006400.KS", "name": "삼성SDI",            "code": "006400"},
+    {"sym": "051910.KS", "name": "LG화학",             "code": "051910"},
+    {"sym": "035420.KS", "name": "NAVER",              "code": "035420"},
+    {"sym": "005490.KS", "name": "POSCO홀딩스",        "code": "005490"},
+    {"sym": "068270.KS", "name": "셀트리온",           "code": "068270"},
+    {"sym": "035720.KS", "name": "카카오",             "code": "035720"},
+    {"sym": "066570.KS", "name": "LG전자",             "code": "066570"},
+    {"sym": "028260.KS", "name": "삼성물산",           "code": "028260"},
+    {"sym": "012330.KS", "name": "현대모비스",         "code": "012330"},
+    # 미국주식
+    {"sym": "SPY",       "name": "S&P 500 (SPY)",      "code": "NAS:SPY"},
+    {"sym": "NVDA",      "name": "NVIDIA",              "code": "NAS:NVDA"},
+    {"sym": "AAPL",      "name": "Apple",               "code": "NAS:AAPL"},
+    {"sym": "TSLA",      "name": "Tesla",               "code": "NAS:TSLA"},
+    {"sym": "SPCX",      "name": "SPCX",                "code": "NAS:SPCX"},
 ]
 
 def req(url):
