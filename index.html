@@ -32,9 +32,9 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 .row input::placeholder { color: var(--mu); }
 .btn { flex-shrink: 0; background: var(--ac); color: #000; font-size: 11px; font-weight: 700; border: none; border-radius: 6px; padding: 6px 13px; cursor: pointer; transition: opacity .15s; }
 .btn:hover { opacity: .8; }
-.hint { font-size: 11px; color: var(--mu); flex-shrink: 0; }
+.upd { font-size: 10px; color: var(--mu); flex-shrink: 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; padding: 18px 24px; }
-.card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; position: relative; }
+.card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; }
 .card-hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--bd); }
 .tk { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: var(--ac); flex: 1; letter-spacing: .03em; }
 .nm { font-size: 10px; color: var(--mu); }
@@ -48,11 +48,13 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 .cv canvas { width: 100% !important; height: 100% !important; }
 .spin { height: 130px; display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 11px; }
 .err { padding: 8px 12px 12px; font-size: 11px; color: var(--mu); text-align: center; line-height: 1.6; }
+.notice { grid-column: 1/-1; background: var(--sf2); border: 1px solid var(--bd); border-radius: 8px; padding: 16px 20px; font-size: 12px; line-height: 1.8; color: var(--mu); }
+.notice strong { color: var(--tx); }
 .empty { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: var(--mu); }
 .empty h2 { font-size: 17px; margin-bottom: 8px; color: var(--tx); }
 @media (max-width: 600px) {
   .hd { padding: 0 16px; height: auto; flex-wrap: wrap; padding-block: 10px; gap: 8px; }
-  .hint { display: none; }
+  .upd { display: none; }
   .grid { padding: 12px 16px; grid-template-columns: 1fr; gap: 10px; }
 }
 </style>
@@ -62,80 +64,45 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
   <div class="logo">RETIRECONOMIST</div>
   <div class="row">
     <input id="inp" type="text" autocomplete="off"
-      placeholder="AAPL · 005930 · NVDA · ^KS11"
+      placeholder="AAPL · 005930.KS · ^GSPC · ^KS11"
       onkeydown="if(event.key==='Enter')addS()">
     <button class="btn" onclick="addS()">+ 추가</button>
   </div>
-  <span class="hint">심볼 입력 (6자리 → 한국주식)</span>
+  <span class="upd" id="upd"></span>
 </header>
 <main class="grid" id="grid"></main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script>
-/* Symbol mapping: user-visible → Stooq internal
-   Stooq symbols: aapl.us  nvda.us  ^spx  ^kos  005930.kr
-*/
 const DEFS = [
-  { sym: '^KS11',     stooq: '%5Ekos',      name: 'KOSPI 지수' },
-  { sym: '005930.KS', stooq: '005930.kr',   name: '삼성전자' },
-  { sym: '000660.KS', stooq: '000660.kr',   name: 'SK하이닉스' },
-  { sym: '^GSPC',     stooq: '%5Espx',       name: 'S&P 500' },
-  { sym: 'NVDA',      stooq: 'nvda.us',      name: 'NVIDIA' },
-  { sym: 'AAPL',      stooq: 'aapl.us',      name: 'Apple' },
+  { sym: '^KS11',     name: 'KOSPI 지수' },
+  { sym: '005930.KS', name: '삼성전자' },
+  { sym: '000660.KS', name: 'SK하이닉스' },
+  { sym: '^GSPC',     name: 'S&P 500' },
+  { sym: 'NVDA',      name: 'NVIDIA' },
+  { sym: 'AAPL',      name: 'Apple' },
 ];
 
 let list = (() => { try { return JSON.parse(localStorage.getItem('re_v3') || 'null') || DEFS; } catch { return DEFS; } })();
+let stockData = {};
 const charts = {};
 
 function save() { try { localStorage.setItem('re_v3', JSON.stringify(list)); } catch {} }
 
-/* Convert user-entered symbol to Stooq format */
-function toStooq(sym) {
-  const s = sym.trim();
-  /* 6-digit Korean stock */
-  if (/^\d{6}$/.test(s)) return s + '.kr';
-  if (/^\d{6}\.ks$/i.test(s)) return s.slice(0, 6) + '.kr';
-  /* Known indices */
-  const idx = { '^ks11': '%5Ekos', '^gspc': '%5Espx', '^ixic': '%5Endq', '^dji': '%5Edji', '^n225': '%5En225' };
-  const lo = s.toLowerCase();
-  if (idx[lo]) return idx[lo];
-  /* US stock - append .us */
-  if (/^[a-z]{1,5}$/i.test(s)) return s.toLowerCase() + '.us';
-  return s.toLowerCase();
-}
-
-/* Parse Stooq CSV: Date,Open,High,Low,Close,Volume */
-function parseCSV(text) {
-  const lines = text.trim().split('\n').slice(1); // skip header
-  return lines
-    .map(l => { const p = l.split(','); return { x: new Date(p[0]).getTime(), y: parseFloat(p[4]) }; })
-    .filter(p => p.x && !isNaN(p.y))
-    .sort((a, b) => a.x - b.x);
-}
-
-async function fetchStock(item) {
-  const sq = item.stooq || toStooq(item.sym);
-  /* Stooq CSV download: last 90 days (d1 = 90 days ago, d2 = today) */
-  const d2 = new Date(); const d1 = new Date(d2 - 90 * 86400e3);
-  const fmt = d => d.toISOString().slice(0,10).replace(/-/g,'');
-  const url = `https://stooq.com/q/d/l/?s=${sq}&d1=${fmt(d1)}&d2=${fmt(d2)}&i=d`;
-  const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 12000);
+async function loadDataJson() {
   try {
-    const r = await fetch(proxy, { signal: ctrl.signal });
-    clearTimeout(t);
-    if (!r.ok) throw new Error(r.status);
-    const text = await r.text();
-    if (!text || text.startsWith('No data') || text.trim().split('\n').length < 3) throw new Error('no data');
-    const pts = parseCSV(text);
-    if (!pts.length) throw new Error('empty');
-    const price = pts[pts.length - 1].y;
-    const prev  = pts[pts.length - 2]?.y ?? price;
-    return { pts, price, prev };
-  } finally { clearTimeout(t); }
+    const r = await fetch('./data.json?t=' + Math.floor(Date.now() / 300000));
+    if (!r.ok) return false;
+    const j = await r.json();
+    stockData = j.stocks || {};
+    if (j.updated) {
+      const d = new Date(j.updated);
+      document.getElementById('upd').textContent =
+        '업데이트: ' + d.toLocaleString('ko', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+    return Object.keys(stockData).length > 0;
+  } catch { return false; }
 }
 
 function drawChart(canvas, pts, isUp) {
@@ -161,45 +128,64 @@ function drawChart(canvas, pts, isUp) {
   });
 }
 
-async function loadCard(item, card) {
-  try {
-    const d = await fetchStock(item);
-    const isUp = d.price >= d.prev;
-    const pct = ((d.price - d.prev) / d.prev * 100).toFixed(2);
-    card.querySelector('.pr').textContent = d.price.toLocaleString('ko', { maximumFractionDigits: 2 });
-    const chEl = card.querySelector('.ch');
-    chEl.textContent = (isUp ? '▲ +' : '▼ ') + pct + '%';
-    chEl.className = 'ch ' + (isUp ? 'up' : 'dn');
-    const cvDiv = card.querySelector('.cv');
-    const id = 'cv_' + item.sym.replace(/[^a-z0-9]/gi, '_');
-    cvDiv.innerHTML = `<canvas id="${id}"></canvas>`;
-    drawChart(cvDiv.querySelector('canvas'), d.pts, isUp);
-  } catch(e) {
+function fillCard(card, item) {
+  const d = stockData[item.sym];
+  if (!d || !d.pts || d.pts.length < 2) {
     card.querySelector('.cv').innerHTML =
-      `<div class="err">데이터 불러오기 실패<br><small style="opacity:.6">심볼을 확인해 주세요: ${item.sym}</small></div>`;
-  }
-}
-
-function render() {
-  const grid = document.getElementById('grid');
-  grid.innerHTML = '';
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: AAPL · 005930 · NVDA · ^KS11</p></div>`;
+      `<div class="err">데이터 없음<br><small style="opacity:.6">아래 안내를 확인해 주세요</small></div>`;
     return;
   }
+  const isUp = d.price >= d.prev;
+  const pct = ((d.price - d.prev) / d.prev * 100).toFixed(2);
+  if (d.name && !item.name) item.name = d.name;
+  card.querySelector('.nm').textContent = item.name || d.name || '';
+  card.querySelector('.pr').textContent = d.price.toLocaleString('ko', { maximumFractionDigits: 2 });
+  const chEl = card.querySelector('.ch');
+  chEl.textContent = (isUp ? '▲ +' : '▼ ') + pct + '%';
+  chEl.className = 'ch ' + (isUp ? 'up' : 'dn');
+  const cvDiv = card.querySelector('.cv');
+  const id = 'cv_' + item.sym.replace(/[^a-z0-9]/gi, '_');
+  cvDiv.innerHTML = `<canvas id="${id}"></canvas>`;
+  drawChart(cvDiv.querySelector('canvas'), d.pts, isUp);
+}
+
+async function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  const hasData = await loadDataJson();
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: AAPL · 005930.KS · ^KS11 · ^GSPC</p></div>`;
+    return;
+  }
+
+  if (!hasData) {
+    grid.innerHTML = `<div class="notice">
+      <strong>⚡ 데이터 초기화가 필요합니다</strong><br>
+      아직 주가 데이터 파일이 준비되지 않았습니다. 아래 순서로 한 번만 실행해 주세요:<br><br>
+      1. <a href="https://github.com/retireconomist/retireconomist/actions" target="_blank" style="color:var(--ac)">github.com/retireconomist/retireconomist/actions</a> 방문<br>
+      2. 왼쪽 목록에서 <strong>Update Stock Data</strong> 클릭<br>
+      3. 오른쪽 <strong>Run workflow</strong> 버튼 클릭 → <strong>Run workflow</strong> 확인<br>
+      4. 초록 체크가 뜨면 이 페이지를 새로고침 (Ctrl+Shift+R)<br><br>
+      이후에는 평일 하루 2회 자동으로 업데이트됩니다.
+    </div>`;
+    return;
+  }
+
   list.forEach((item, i) => {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
       <div class="card-hd">
         <div><div class="tk">${item.sym}</div><div class="nm">${item.name || ''}</div></div>
-        <div class="pr-box"><div class="pr">—</div><div class="ch" style="color:var(--mu)">로딩 중</div></div>
+        <div class="pr-box"><div class="pr">—</div><div class="ch" style="color:var(--mu)">—</div></div>
         <button class="rm" onclick="removeS(${i})" title="제거">×</button>
       </div>
-      <div class="cv"><div class="spin">차트 불러오는 중…</div></div>
+      <div class="cv"><div class="spin">로딩 중…</div></div>
     `;
     grid.appendChild(card);
-    loadCard(item, card);
+    fillCard(card, item);
   });
 }
 
