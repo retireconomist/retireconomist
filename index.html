@@ -79,7 +79,7 @@ let list = load();
 function tvSymbol(raw) {
   if (raw.includes(':')) return raw;
   // known NYSE/AMEX tickers
-  const amex = ['SPY','IVV','VOO','GLD','SLV','TLT','QQQ','IWM','XLF','XLK','EEM','VWO','AGG','BND','LQD','HYG','VNQ','DIA','XLE','XLV','XLU','XLB','XLI','XLP','XLY','XLRE','VTI','IEFA','ARKK','ARKG','ARKW','ARKF','ARKQ'];
+  const amex = ['SPY','IVV','VOO','GLD','SLV','TLT','IWM','XLF','XLK','EEM','VWO','AGG','BND','LQD','HYG','VNQ','DIA','XLE','XLV','XLU','XLB','XLI','XLP','XLY','XLRE','VTI','IEFA'];
   if (amex.includes(raw.toUpperCase())) return 'AMEX:' + raw.toUpperCase();
   return 'NASDAQ:' + raw.toUpperCase();
 }
