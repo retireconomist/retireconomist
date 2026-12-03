@@ -62,43 +62,80 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
   <div class="logo">RETIRECONOMIST</div>
   <div class="row">
     <input id="inp" type="text" autocomplete="off"
-      placeholder="AAPL · 005930.KS · ^GSPC · ^KS11"
+      placeholder="AAPL · 005930 · NVDA · ^KS11"
       onkeydown="if(event.key==='Enter')addS()">
     <button class="btn" onclick="addS()">+ 추가</button>
   </div>
-  <span class="hint">Yahoo Finance 심볼 사용</span>
+  <span class="hint">심볼 입력 (6자리 → 한국주식)</span>
 </header>
 <main class="grid" id="grid"></main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script>
+/* Symbol mapping: user-visible → Stooq internal
+   Stooq symbols: aapl.us  nvda.us  ^spx  ^kos  005930.kr
+*/
 const DEFS = [
-  { sym: '^KS11',     name: 'KOSPI 지수' },
-  { sym: '005930.KS', name: '삼성전자' },
-  { sym: '000660.KS', name: 'SK하이닉스' },
-  { sym: '^GSPC',     name: 'S&P 500' },
-  { sym: 'NVDA',      name: 'NVIDIA' },
-  { sym: 'AAPL',      name: 'Apple' },
+  { sym: '^KS11',     stooq: '%5Ekos',      name: 'KOSPI 지수' },
+  { sym: '005930.KS', stooq: '005930.kr',   name: '삼성전자' },
+  { sym: '000660.KS', stooq: '000660.kr',   name: 'SK하이닉스' },
+  { sym: '^GSPC',     stooq: '%5Espx',       name: 'S&P 500' },
+  { sym: 'NVDA',      stooq: 'nvda.us',      name: 'NVIDIA' },
+  { sym: 'AAPL',      stooq: 'aapl.us',      name: 'Apple' },
 ];
 
-let list = (() => { try { return JSON.parse(localStorage.getItem('re_v2') || 'null') || DEFS; } catch { return DEFS; } })();
+let list = (() => { try { return JSON.parse(localStorage.getItem('re_v3') || 'null') || DEFS; } catch { return DEFS; } })();
 const charts = {};
 
-function save() { try { localStorage.setItem('re_v2', JSON.stringify(list)); } catch {} }
+function save() { try { localStorage.setItem('re_v3', JSON.stringify(list)); } catch {} }
 
-async function fetch_yf(sym) {
-  const api = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=3mo`;
-  const url = `https://corsproxy.io/?url=${encodeURIComponent(api)}`;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(r.status);
-  const j = await r.json();
-  const res = j.chart.result[0];
-  const pts = res.timestamp
-    .map((t, i) => ({ x: t * 1000, y: res.indicators.quote[0].close[i] }))
-    .filter(p => p.y != null);
-  const meta = res.meta;
-  return { pts, price: meta.regularMarketPrice, prev: meta.chartPreviousClose, currency: meta.currency || '' };
+/* Convert user-entered symbol to Stooq format */
+function toStooq(sym) {
+  const s = sym.trim();
+  /* 6-digit Korean stock */
+  if (/^\d{6}$/.test(s)) return s + '.kr';
+  if (/^\d{6}\.ks$/i.test(s)) return s.slice(0, 6) + '.kr';
+  /* Known indices */
+  const idx = { '^ks11': '%5Ekos', '^gspc': '%5Espx', '^ixic': '%5Endq', '^dji': '%5Edji', '^n225': '%5En225' };
+  const lo = s.toLowerCase();
+  if (idx[lo]) return idx[lo];
+  /* US stock - append .us */
+  if (/^[a-z]{1,5}$/i.test(s)) return s.toLowerCase() + '.us';
+  return s.toLowerCase();
+}
+
+/* Parse Stooq CSV: Date,Open,High,Low,Close,Volume */
+function parseCSV(text) {
+  const lines = text.trim().split('\n').slice(1); // skip header
+  return lines
+    .map(l => { const p = l.split(','); return { x: new Date(p[0]).getTime(), y: parseFloat(p[4]) }; })
+    .filter(p => p.x && !isNaN(p.y))
+    .sort((a, b) => a.x - b.x);
+}
+
+async function fetchStock(item) {
+  const sq = item.stooq || toStooq(item.sym);
+  /* Stooq CSV download: last 90 days (d1 = 90 days ago, d2 = today) */
+  const d2 = new Date(); const d1 = new Date(d2 - 90 * 86400e3);
+  const fmt = d => d.toISOString().slice(0,10).replace(/-/g,'');
+  const url = `https://stooq.com/q/d/l/?s=${sq}&d1=${fmt(d1)}&d2=${fmt(d2)}&i=d`;
+  const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const r = await fetch(proxy, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw new Error(r.status);
+    const text = await r.text();
+    if (!text || text.startsWith('No data') || text.trim().split('\n').length < 3) throw new Error('no data');
+    const pts = parseCSV(text);
+    if (!pts.length) throw new Error('empty');
+    const price = pts[pts.length - 1].y;
+    const prev  = pts[pts.length - 2]?.y ?? price;
+    return { pts, price, prev };
+  } finally { clearTimeout(t); }
 }
 
 function drawChart(canvas, pts, isUp) {
@@ -126,7 +163,7 @@ function drawChart(canvas, pts, isUp) {
 
 async function loadCard(item, card) {
   try {
-    const d = await fetch_yf(item.sym);
+    const d = await fetchStock(item);
     const isUp = d.price >= d.prev;
     const pct = ((d.price - d.prev) / d.prev * 100).toFixed(2);
     card.querySelector('.pr').textContent = d.price.toLocaleString('ko', { maximumFractionDigits: 2 });
@@ -137,7 +174,7 @@ async function loadCard(item, card) {
     const id = 'cv_' + item.sym.replace(/[^a-z0-9]/gi, '_');
     cvDiv.innerHTML = `<canvas id="${id}"></canvas>`;
     drawChart(cvDiv.querySelector('canvas'), d.pts, isUp);
-  } catch {
+  } catch(e) {
     card.querySelector('.cv').innerHTML =
       `<div class="err">데이터 불러오기 실패<br><small style="opacity:.6">심볼을 확인해 주세요: ${item.sym}</small></div>`;
   }
@@ -147,7 +184,7 @@ function render() {
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
   if (!list.length) {
-    grid.innerHTML = `<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: AAPL · 005930.KS · ^KS11 · ^GSPC</p></div>`;
+    grid.innerHTML = `<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: AAPL · 005930 · NVDA · ^KS11</p></div>`;
     return;
   }
   list.forEach((item, i) => {
@@ -155,7 +192,7 @@ function render() {
     card.className = 'card';
     card.innerHTML = `
       <div class="card-hd">
-        <div><div class="tk">${item.sym}</div><div class="nm">${item.name}</div></div>
+        <div><div class="tk">${item.sym}</div><div class="nm">${item.name || ''}</div></div>
         <div class="pr-box"><div class="pr">—</div><div class="ch" style="color:var(--mu)">로딩 중</div></div>
         <button class="rm" onclick="removeS(${i})" title="제거">×</button>
       </div>
@@ -170,7 +207,7 @@ function addS() {
   const inp = document.getElementById('inp');
   const v = inp.value.trim();
   if (!v) return;
-  const sym = /^\d{6}$/.test(v) ? v + '.KS' : v;
+  const sym = /^\d{6}$/.test(v) ? v + '.KS' : v.toUpperCase();
   if (list.some(s => s.sym === sym)) {
     inp.style.borderColor = 'var(--dn)';
     setTimeout(() => inp.style.borderColor = '', 1200);
