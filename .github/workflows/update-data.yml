@@ -15,19 +15,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main   # GitHub Pages는 main에서 서비스됨
+          ref: claude/add-powershell-install-Z7djO   # GitHub Pages serves from this branch
 
       - name: Fetch stock data
         run: python3 scripts/update_data.py
 
-      - name: Commit and push data.json to main
+      - name: Commit and push data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: stock data $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push origin main
+            git push origin HEAD:claude/add-powershell-install-Z7djO
           else
             echo "No changes to commit"
           fi
