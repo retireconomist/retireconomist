@@ -44,9 +44,8 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 .up { color: var(--up); } .dn { color: var(--dn); }
 .rm { background: none; border: none; color: var(--mu); cursor: pointer; font-size: 17px; padding: 2px 5px; border-radius: 4px; opacity: .5; transition: color .15s; }
 .rm:hover { color: var(--dn); opacity: 1; }
-.cv { height: 130px; padding: 6px 12px 10px; }
-.cv canvas { width: 100% !important; height: 100% !important; }
-.spin { height: 130px; display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 11px; }
+.cv { height: 185px; }
+.spin { height: 185px; display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 11px; }
 .err { padding: 8px 12px 12px; font-size: 11px; color: var(--mu); text-align: center; line-height: 1.6; }
 .notice { grid-column: 1/-1; background: var(--sf2); border: 1px solid var(--bd); border-radius: 8px; padding: 16px 20px; font-size: 12px; line-height: 1.8; color: var(--mu); }
 .notice strong { color: var(--tx); }
@@ -72,8 +71,7 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 </header>
 <main class="grid" id="grid"></main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 const DEFS = [
   { sym: '^KS11',     name: 'KOSPI 지수' },
@@ -84,11 +82,12 @@ const DEFS = [
   { sym: 'AAPL',      name: 'Apple' },
 ];
 
-let list = (() => { try { return JSON.parse(localStorage.getItem('re_v3') || 'null') || DEFS; } catch { return DEFS; } })();
+let list = (() => { try { return JSON.parse(localStorage.getItem('re_v4') || 'null') || DEFS; } catch { return DEFS; } })();
 let stockData = {};
-const charts = {};
+const lwc = {};
 
-function save() { try { localStorage.setItem('re_v3', JSON.stringify(list)); } catch {} }
+function save() { try { localStorage.setItem('re_v4', JSON.stringify(list)); } catch {} }
+function destroyChart(sym) { if (lwc[sym]) { try { lwc[sym].remove(); } catch {} delete lwc[sym]; } }
 
 async function loadDataJson() {
   try {
@@ -105,28 +104,29 @@ async function loadDataJson() {
   } catch { return false; }
 }
 
-function drawChart(canvas, pts, isUp) {
-  const color = isUp ? '#3FB950' : '#F85149';
-  if (charts[canvas.id]) charts[canvas.id].destroy();
-  charts[canvas.id] = new Chart(canvas, {
-    type: 'line',
-    data: { datasets: [{ data: pts, borderColor: color, borderWidth: 2, fill: true, tension: .3, pointRadius: 0,
-      backgroundColor: ctx => {
-        const h = ctx.chart.height || 120;
-        const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, color + '55'); g.addColorStop(1, color + '00'); return g;
-      }
-    }] },
-    options: {
-      responsive: true, maintainAspectRatio: false, animation: false,
-      plugins: { legend: { display: false },
-        tooltip: { mode: 'index', intersect: false,
-          callbacks: { label: c => ' ' + c.parsed.y.toLocaleString('ko', { maximumFractionDigits: 2 }) }
-        }
-      },
-      scales: { x: { type: 'linear', display: false }, y: { display: false, grid: { display: false } } }
-    }
+function drawChart(container, pts, isUp) {
+  const isOHLC = pts.length > 0 && pts[0].t !== undefined;
+  const up = '#3FB950', dn = '#F85149';
+  const chart = LightweightCharts.createChart(container, {
+    autoSize: true,
+    layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#7D8590', fontSize: 10 },
+    grid: { vertLines: { visible: false }, horzLines: { color: '#21262D' } },
+    rightPriceScale: { visible: false },
+    leftPriceScale: { visible: false },
+    timeScale: { borderColor: '#30363D', barSpacing: isOHLC ? 5 : 3, fixLeftEdge: true, fixRightEdge: true },
+    handleScroll: { mouseWheel: false, pressedMouseMove: false },
+    handleScale: false,
   });
+  if (isOHLC) {
+    const s = chart.addCandlestickSeries({ upColor: up, downColor: dn, borderVisible: false, wickUpColor: up, wickDownColor: dn });
+    s.setData(pts.map(p => ({ time: p.t, open: p.o, high: p.h, low: p.l, close: p.c })));
+  } else {
+    const color = isUp ? up : dn;
+    const s = chart.addAreaSeries({ lineColor: color, lineWidth: 2, topColor: color + '55', bottomColor: color + '00', priceLineVisible: false, crosshairMarkerVisible: false });
+    s.setData(pts.map(p => ({ time: Math.floor(p.x / 1000), value: p.y })));
+  }
+  chart.timeScale().fitContent();
+  return chart;
 }
 
 function fillCard(card, item) {
@@ -145,9 +145,9 @@ function fillCard(card, item) {
   chEl.textContent = (isUp ? '▲ +' : '▼ ') + pct + '%';
   chEl.className = 'ch ' + (isUp ? 'up' : 'dn');
   const cvDiv = card.querySelector('.cv');
-  const id = 'cv_' + item.sym.replace(/[^a-z0-9]/gi, '_');
-  cvDiv.innerHTML = `<canvas id="${id}"></canvas>`;
-  requestAnimationFrame(() => drawChart(cvDiv.querySelector('canvas'), d.pts, isUp));
+  cvDiv.innerHTML = '';
+  destroyChart(item.sym);
+  requestAnimationFrame(() => { lwc[item.sym] = drawChart(cvDiv, d.pts, isUp); });
 }
 
 async function render() {

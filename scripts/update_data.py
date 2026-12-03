@@ -29,12 +29,16 @@ def fetch_naver(code):
     for item in root.findall(".//item"):
         parts = item.get("data", "").split("|")
         if len(parts) >= 5 and parts[4] not in ("", "0"):
-            ts = int(datetime.datetime.strptime(parts[0], "%Y%m%d").timestamp()) * 1000
-            pts.append({"x": ts, "y": float(parts[4])})
+            d = parts[0]
+            pts.append({
+                "t": f"{d[:4]}-{d[4:6]}-{d[6:]}",
+                "o": float(parts[1]), "h": float(parts[2]),
+                "l": float(parts[3]), "c": float(parts[4])
+            })
     if not pts:
         raise ValueError(f"Naver returned no data for {code}")
-    pts.sort(key=lambda p: p["x"])
-    return {"pts": pts, "price": pts[-1]["y"], "prev": pts[-2]["y"] if len(pts) >= 2 else pts[-1]["y"]}
+    pts.sort(key=lambda p: p["t"])
+    return {"pts": pts, "price": pts[-1]["c"], "prev": pts[-2]["c"] if len(pts) >= 2 else pts[-1]["c"]}
 
 # Load existing data.json to preserve stocks that succeed later but fail now
 try:
