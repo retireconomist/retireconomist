@@ -9,193 +9,201 @@
 :root {
   --bg: #0D1117; --sf: #161B22; --sf2: #21262D; --bd: #30363D;
   --ac: #58A6FF; --tx: #C9D1D9; --mu: #7D8590;
-  --dn: #F85149;
+  --up: #3FB950; --dn: #F85149;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Inter', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--tx);
-  min-height: 100vh;
-  font-size: 13px;
-}
-.site-header {
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--tx); min-height: 100vh; font-size: 13px; }
+.hd {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(13,17,23,.92);
-  backdrop-filter: blur(14px);
+  background: rgba(13,17,23,.92); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--bd);
-  padding: 0 24px;
-  height: 54px;
+  padding: 0 24px; height: 54px;
   display: flex; align-items: center; gap: 16px;
 }
-.logo {
-  font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
-  color: var(--ac); flex-shrink: 0; letter-spacing: .05em;
-}
-.add-row { display: flex; gap: 7px; flex: 1; max-width: 420px; }
-.add-row input {
-  flex: 1; min-width: 0;
-  background: var(--sf2); border: 1px solid var(--bd); border-radius: 6px;
-  padding: 6px 10px; color: var(--tx);
+.logo { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ac); flex-shrink: 0; letter-spacing: .05em; }
+.row { display: flex; gap: 7px; flex: 1; max-width: 420px; }
+.row input {
+  flex: 1; min-width: 0; background: var(--sf2); border: 1px solid var(--bd);
+  border-radius: 6px; padding: 6px 10px; color: var(--tx);
   font-family: 'Space Mono', monospace; font-size: 11px; outline: none;
   transition: border-color .15s, box-shadow .15s;
 }
-.add-row input:focus {
-  border-color: var(--ac);
-  box-shadow: 0 0 0 3px rgba(88,166,255,.18);
-}
-.add-row input::placeholder { color: var(--mu); }
-.btn {
-  flex-shrink: 0; background: var(--ac); color: #000;
-  font-size: 11px; font-weight: 700; border: none; border-radius: 6px;
-  padding: 6px 13px; cursor: pointer; transition: opacity .15s;
-}
+.row input:focus { border-color: var(--ac); box-shadow: 0 0 0 3px rgba(88,166,255,.18); }
+.row input::placeholder { color: var(--mu); }
+.btn { flex-shrink: 0; background: var(--ac); color: #000; font-size: 11px; font-weight: 700; border: none; border-radius: 6px; padding: 6px 13px; cursor: pointer; transition: opacity .15s; }
 .btn:hover { opacity: .8; }
-.hint { font-size: 11px; color: var(--mu); flex-shrink: 0; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-  gap: 16px;
-  padding: 20px 24px;
-}
-.card {
-  background: var(--sf); border: 1px solid var(--bd);
-  border-radius: 10px; overflow: hidden; position: relative;
-}
-.card-hd {
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 12px; border-bottom: 1px solid var(--bd);
-}
-.ticker {
-  font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700;
-  color: var(--ac); letter-spacing: .04em; flex: 1;
-}
-.stock-name { font-size: 11px; color: var(--mu); }
-.rm-btn {
-  background: none; border: none; color: var(--mu);
-  cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 5px;
-  border-radius: 4px; transition: color .15s; opacity: .5;
-}
-.rm-btn:hover { color: var(--dn); opacity: 1; }
-.tv-wrap { height: 300px; }
-.empty {
-  grid-column: 1/-1; text-align: center; padding: 80px 24px; color: var(--mu);
-}
-.empty h2 { font-size: 17px; margin-bottom: 10px; color: var(--tx); }
+.upd { font-size: 10px; color: var(--mu); flex-shrink: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; padding: 18px 24px; }
+.card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; }
+.card-hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--bd); }
+.tk { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: var(--ac); flex: 1; letter-spacing: .03em; }
+.nm { font-size: 10px; color: var(--mu); }
+.pr-box { margin-left: auto; text-align: right; }
+.pr { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ch { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.up { color: var(--up); } .dn { color: var(--dn); }
+.rm { background: none; border: none; color: var(--mu); cursor: pointer; font-size: 17px; padding: 2px 5px; border-radius: 4px; opacity: .5; transition: color .15s; }
+.rm:hover { color: var(--dn); opacity: 1; }
+.cv { height: 130px; padding: 6px 12px 10px; }
+.cv canvas { width: 100% !important; height: 100% !important; }
+.spin { height: 130px; display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 11px; }
+.err { padding: 8px 12px 12px; font-size: 11px; color: var(--mu); text-align: center; line-height: 1.6; }
+.notice { grid-column: 1/-1; background: var(--sf2); border: 1px solid var(--bd); border-radius: 8px; padding: 16px 20px; font-size: 12px; line-height: 1.8; color: var(--mu); }
+.notice strong { color: var(--tx); }
+.empty { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: var(--mu); }
+.empty h2 { font-size: 17px; margin-bottom: 8px; color: var(--tx); }
 @media (max-width: 600px) {
-  .site-header { padding: 0 16px; height: auto; flex-wrap: wrap; padding-block: 10px; gap: 8px; }
-  .hint { display: none; }
-  .grid { padding: 12px 16px; grid-template-columns: 1fr; gap: 12px; }
+  .hd { padding: 0 16px; height: auto; flex-wrap: wrap; padding-block: 10px; gap: 8px; }
+  .upd { display: none; }
+  .grid { padding: 12px 16px; grid-template-columns: 1fr; gap: 10px; }
 }
 </style>
 </head>
 <body>
-
-<header class="site-header">
+<header class="hd">
   <div class="logo">RETIRECONOMIST</div>
-  <div class="add-row">
-    <input id="symInput" type="text" autocomplete="off"
-      placeholder="종목 추가: AAPL · 005930 · SP:SPX"
-      onkeydown="if(event.key==='Enter')addStock()">
-    <button class="btn" onclick="addStock()">+ 추가</button>
+  <div class="row">
+    <input id="inp" type="text" autocomplete="off"
+      placeholder="AAPL · 005930.KS · ^GSPC · ^KS11"
+      onkeydown="if(event.key==='Enter')addS()">
+    <button class="btn" onclick="addS()">+ 추가</button>
   </div>
-  <span class="hint">KRX / NASDAQ / NYSE / SP</span>
+  <span class="upd" id="upd"></span>
 </header>
-
 <main class="grid" id="grid"></main>
 
-<script src="https://s3.tradingview.com/tv.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script>
-const DEFAULTS = [
-  { sym: 'KRX:KOSPI',   name: 'KOSPI 지수' },
-  { sym: 'KRX:005930',  name: '삼성전자' },
-  { sym: 'KRX:000660',  name: 'SK하이닉스' },
-  { sym: 'SP:SPX',      name: 'S&P 500' },
-  { sym: 'NASDAQ:NVDA', name: 'NVIDIA' },
-  { sym: 'NASDAQ:AAPL', name: 'Apple' },
+const DEFS = [
+  { sym: '^KS11',     name: 'KOSPI 지수' },
+  { sym: '005930.KS', name: '삼성전자' },
+  { sym: '000660.KS', name: 'SK하이닉스' },
+  { sym: '^GSPC',     name: 'S&P 500' },
+  { sym: 'NVDA',      name: 'NVIDIA' },
+  { sym: 'AAPL',      name: 'Apple' },
 ];
 
-let stocks = (() => {
-  try { return JSON.parse(localStorage.getItem('re_stocks_v1') || 'null') || DEFAULTS; }
-  catch { return DEFAULTS; }
-})();
+let list = (() => { try { return JSON.parse(localStorage.getItem('re_v3') || 'null') || DEFS; } catch { return DEFS; } })();
+let stockData = {};
+const charts = {};
 
-function save() {
-  try { localStorage.setItem('re_stocks_v1', JSON.stringify(stocks)); } catch {}
+function save() { try { localStorage.setItem('re_v3', JSON.stringify(list)); } catch {} }
+
+async function loadDataJson() {
+  try {
+    const r = await fetch('./data.json?t=' + Math.floor(Date.now() / 300000));
+    if (!r.ok) return false;
+    const j = await r.json();
+    stockData = j.stocks || {};
+    if (j.updated) {
+      const d = new Date(j.updated);
+      document.getElementById('upd').textContent =
+        '업데이트: ' + d.toLocaleString('ko', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+    return Object.keys(stockData).length > 0;
+  } catch { return false; }
 }
 
-let uid = 0;
-
-function normalise(raw) {
-  const s = raw.trim().toUpperCase();
-  if (s.includes(':')) return s;
-  if (/^\d{6}$/.test(s)) return 'KRX:' + s;
-  return 'NASDAQ:' + s;
+function drawChart(canvas, pts, isUp) {
+  const color = isUp ? '#3FB950' : '#F85149';
+  if (charts[canvas.id]) charts[canvas.id].destroy();
+  charts[canvas.id] = new Chart(canvas, {
+    type: 'line',
+    data: { datasets: [{ data: pts, borderColor: color, borderWidth: 1.5, fill: true, tension: .25, pointRadius: 0,
+      backgroundColor: ctx => {
+        const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, ctx.chart.height);
+        g.addColorStop(0, color + '44'); g.addColorStop(1, color + '00'); return g;
+      }
+    }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+      plugins: { legend: { display: false },
+        tooltip: { mode: 'index', intersect: false,
+          callbacks: { label: c => ' ' + c.parsed.y.toLocaleString('ko', { maximumFractionDigits: 2 }) }
+        }
+      },
+      scales: { x: { type: 'time', display: false }, y: { display: false, grid: { display: false } } }
+    }
+  });
 }
 
-function addStock() {
-  const inp = document.getElementById('symInput');
-  const sym = normalise(inp.value);
-  if (!inp.value.trim()) return;
-  if (stocks.some(s => s.sym === sym)) {
-    inp.style.borderColor = 'var(--dn)';
-    setTimeout(() => inp.style.borderColor = '', 1200);
+function fillCard(card, item) {
+  const d = stockData[item.sym];
+  if (!d || !d.pts || d.pts.length < 2) {
+    card.querySelector('.cv').innerHTML =
+      `<div class="err">데이터 없음<br><small style="opacity:.6">아래 안내를 확인해 주세요</small></div>`;
     return;
   }
-  stocks.push({ sym, name: '' });
-  save(); inp.value = ''; render();
+  const isUp = d.price >= d.prev;
+  const pct = ((d.price - d.prev) / d.prev * 100).toFixed(2);
+  if (d.name && !item.name) item.name = d.name;
+  card.querySelector('.nm').textContent = item.name || d.name || '';
+  card.querySelector('.pr').textContent = d.price.toLocaleString('ko', { maximumFractionDigits: 2 });
+  const chEl = card.querySelector('.ch');
+  chEl.textContent = (isUp ? '▲ +' : '▼ ') + pct + '%';
+  chEl.className = 'ch ' + (isUp ? 'up' : 'dn');
+  const cvDiv = card.querySelector('.cv');
+  const id = 'cv_' + item.sym.replace(/[^a-z0-9]/gi, '_');
+  cvDiv.innerHTML = `<canvas id="${id}"></canvas>`;
+  drawChart(cvDiv.querySelector('canvas'), d.pts, isUp);
 }
 
-function removeStock(sym) {
-  stocks = stocks.filter(s => s.sym !== sym);
-  save(); render();
-}
-
-function render() {
+async function render() {
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
 
-  if (!stocks.length) {
-    grid.innerHTML = `<div class="empty">
-      <h2>종목을 추가해 보세요</h2>
-      <p>위 검색창에 종목 코드를 입력하세요. 예: <code>AAPL</code>, <code>005930</code>, <code>SP:SPX</code></p>
+  const hasData = await loadDataJson();
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: AAPL · 005930.KS · ^KS11 · ^GSPC</p></div>`;
+    return;
+  }
+
+  if (!hasData) {
+    grid.innerHTML = `<div class="notice">
+      <strong>⚡ 데이터 초기화가 필요합니다</strong><br>
+      아직 주가 데이터 파일이 준비되지 않았습니다. 아래 순서로 한 번만 실행해 주세요:<br><br>
+      1. <a href="https://github.com/retireconomist/retireconomist/actions" target="_blank" style="color:var(--ac)">github.com/retireconomist/retireconomist/actions</a> 방문<br>
+      2. 왼쪽 목록에서 <strong>Update Stock Data</strong> 클릭<br>
+      3. 오른쪽 <strong>Run workflow</strong> 버튼 클릭 → <strong>Run workflow</strong> 확인<br>
+      4. 초록 체크가 뜨면 이 페이지를 새로고침 (Ctrl+Shift+R)<br><br>
+      이후에는 평일 하루 2회 자동으로 업데이트됩니다.
     </div>`;
     return;
   }
 
-  stocks.forEach(({ sym, name }) => {
-    const id = 'tv_' + (++uid);
+  list.forEach((item, i) => {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
       <div class="card-hd">
-        <span class="ticker">${sym}</span>
-        ${name ? `<span class="stock-name">${name}</span>` : ''}
-        <button class="rm-btn" onclick="removeStock('${sym}')" title="제거">×</button>
+        <div><div class="tk">${item.sym}</div><div class="nm">${item.name || ''}</div></div>
+        <div class="pr-box"><div class="pr">—</div><div class="ch" style="color:var(--mu)">—</div></div>
+        <button class="rm" onclick="removeS(${i})" title="제거">×</button>
       </div>
-      <div class="tv-wrap" id="${id}"></div>
+      <div class="cv"><div class="spin">로딩 중…</div></div>
     `;
     grid.appendChild(card);
-
-    new TradingView.widget({
-      container_id: id,
-      autosize: true,
-      symbol: sym,
-      interval: 'D',
-      timezone: 'Asia/Seoul',
-      theme: 'dark',
-      style: '1',
-      locale: 'kr',
-      enable_publishing: false,
-      allow_symbol_change: false,
-      withdateranges: true,
-      hide_top_toolbar: false,
-      hide_legend: true,
-      save_image: false,
-      range: '3M',
-    });
+    fillCard(card, item);
   });
 }
+
+function addS() {
+  const inp = document.getElementById('inp');
+  const v = inp.value.trim();
+  if (!v) return;
+  const sym = /^\d{6}$/.test(v) ? v + '.KS' : v.toUpperCase();
+  if (list.some(s => s.sym === sym)) {
+    inp.style.borderColor = 'var(--dn)';
+    setTimeout(() => inp.style.borderColor = '', 1200);
+    return;
+  }
+  list.push({ sym, name: '' });
+  save(); inp.value = ''; render();
+}
+
+function removeS(i) { list.splice(i, 1); save(); render(); }
 
 render();
 </script>
