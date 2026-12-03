@@ -3,210 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RetirEconomist · 주가 차트</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap">
+<title>RetirEconomist · US Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Mono:wght@700&display=swap">
 <style>
-:root {
-  --bg: #0D1117; --sf: #161B22; --sf2: #21262D; --bd: #30363D;
-  --ac: #58A6FF; --tx: #C9D1D9; --mu: #7D8590;
-  --up: #3FB950; --dn: #F85149;
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--tx); min-height: 100vh; font-size: 13px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0D1117; color: #C9D1D9; font-family: 'Inter', sans-serif; min-height: 100vh; }
 .hd {
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(13,17,23,.92); backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--bd);
-  padding: 0 24px; height: 54px;
-  display: flex; align-items: center; gap: 16px;
+  background: rgba(13,17,23,.95); border-bottom: 1px solid #30363D;
+  padding: 0 24px; height: 52px;
+  display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 10;
 }
-.logo { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ac); flex-shrink: 0; letter-spacing: .05em; }
-.row { display: flex; gap: 7px; flex: 1; max-width: 420px; }
-.row input {
-  flex: 1; min-width: 0; background: var(--sf2); border: 1px solid var(--bd);
-  border-radius: 6px; padding: 6px 10px; color: var(--tx);
-  font-family: 'Space Mono', monospace; font-size: 11px; outline: none;
-  transition: border-color .15s, box-shadow .15s;
+.logo { font-family: 'Space Mono', monospace; font-size: 13px; color: #58A6FF; letter-spacing: .05em; }
+.sub  { font-size: 11px; color: #7D8590; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+  padding: 20px 24px;
 }
-.row input:focus { border-color: var(--ac); box-shadow: 0 0 0 3px rgba(88,166,255,.18); }
-.row input::placeholder { color: var(--mu); }
-.btn { flex-shrink: 0; background: var(--ac); color: #000; font-size: 11px; font-weight: 700; border: none; border-radius: 6px; padding: 6px 13px; cursor: pointer; transition: opacity .15s; }
-.btn:hover { opacity: .8; }
-.upd { font-size: 10px; color: var(--mu); flex-shrink: 0; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; padding: 18px 24px; }
-.card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; }
-.card-hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--bd); }
-.tk { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: var(--ac); flex: 1; letter-spacing: .03em; }
-.nm { font-size: 10px; color: var(--mu); }
-.pr-box { margin-left: auto; text-align: right; }
-.pr { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ch { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.up { color: var(--up); } .dn { color: var(--dn); }
-.rm { background: none; border: none; color: var(--mu); cursor: pointer; font-size: 17px; padding: 2px 5px; border-radius: 4px; opacity: .5; transition: color .15s; }
-.rm:hover { color: var(--dn); opacity: 1; }
-.cv { height: 185px; }
-.spin { height: 185px; display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 11px; }
-.err { padding: 8px 12px 12px; font-size: 11px; color: var(--mu); text-align: center; line-height: 1.6; }
-.notice { grid-column: 1/-1; background: var(--sf2); border: 1px solid var(--bd); border-radius: 8px; padding: 16px 20px; font-size: 12px; line-height: 1.8; color: var(--mu); }
-.notice strong { color: var(--tx); }
-.empty { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: var(--mu); }
-.empty h2 { font-size: 17px; margin-bottom: 8px; color: var(--tx); }
+.card { background: #161B22; border: 1px solid #30363D; border-radius: 10px; overflow: hidden; }
+.card-title { padding: 10px 14px; font-size: 12px; font-weight: 600; color: #7D8590; border-bottom: 1px solid #21262D; }
+.widget-wrap { height: 220px; }
 @media (max-width: 600px) {
-  .hd { padding: 0 16px; height: auto; flex-wrap: wrap; padding-block: 10px; gap: 8px; }
-  .upd { display: none; }
-  .grid { padding: 12px 16px; grid-template-columns: 1fr; gap: 10px; }
+  .grid { grid-template-columns: 1fr; padding: 12px 14px; gap: 12px; }
 }
 </style>
 </head>
 <body>
 <header class="hd">
-  <div class="logo">RETIRECONOMIST</div>
-  <div class="row">
-    <input id="inp" type="text" autocomplete="off"
-      placeholder="AAPL · 005930.KS · ^GSPC · ^KS11"
-      onkeydown="if(event.key==='Enter')addS()">
-    <button class="btn" onclick="addS()">+ 추가</button>
-  </div>
-  <span class="upd" id="upd"></span>
+  <span class="logo">RETIRECONOMIST</span>
+  <span class="sub">US Market · TradingView</span>
 </header>
-<main class="grid" id="grid"></main>
+<main class="grid">
 
-<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
-<script>
-const DEFS = [
-  { sym: '^KS11',     name: 'KOSPI 지수' },
-  { sym: '005930.KS', name: '삼성전자' },
-  { sym: '000660.KS', name: 'SK하이닉스' },
-  { sym: 'SPY',       name: 'S&P 500 (SPY)' },
-  { sym: 'NVDA',      name: 'NVIDIA' },
-  { sym: 'AAPL',      name: 'Apple' },
-];
-
-let list = (() => { try { return JSON.parse(localStorage.getItem('re_v4') || 'null') || DEFS; } catch { return DEFS; } })();
-let stockData = {};
-const lwc = {};
-
-function save() { try { localStorage.setItem('re_v4', JSON.stringify(list)); } catch {} }
-function destroyChart(sym) { if (lwc[sym]) { try { lwc[sym].remove(); } catch {} delete lwc[sym]; } }
-
-async function loadDataJson() {
-  try {
-    const r = await fetch('./data.json?t=' + Math.floor(Date.now() / 300000));
-    if (!r.ok) return false;
-    const j = await r.json();
-    stockData = j.stocks || {};
-    if (j.updated) {
-      const d = new Date(j.updated);
-      document.getElementById('upd').textContent =
-        '업데이트: ' + d.toLocaleString('ko', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
-    }
-    return Object.keys(stockData).length > 0;
-  } catch { return false; }
-}
-
-function drawChart(container, pts, isUp) {
-  const isOHLC = pts.length > 0 && pts[0].t !== undefined;
-  const up = '#3FB950', dn = '#F85149';
-  const chart = LightweightCharts.createChart(container, {
-    autoSize: true,
-    layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#7D8590', fontSize: 10 },
-    grid: { vertLines: { visible: false }, horzLines: { color: '#21262D' } },
-    rightPriceScale: { visible: false },
-    leftPriceScale: { visible: false },
-    timeScale: { borderColor: '#30363D', barSpacing: isOHLC ? 5 : 3, fixLeftEdge: true, fixRightEdge: true },
-    handleScroll: { mouseWheel: false, pressedMouseMove: false },
-    handleScale: false,
-  });
-  if (isOHLC) {
-    const s = chart.addCandlestickSeries({ upColor: up, downColor: dn, borderVisible: false, wickUpColor: up, wickDownColor: dn });
-    s.setData(pts.map(p => ({ time: p.t, open: p.o, high: p.h, low: p.l, close: p.c })));
-  } else {
-    const color = isUp ? up : dn;
-    const s = chart.addAreaSeries({ lineColor: color, lineWidth: 2, topColor: color + '55', bottomColor: color + '00', priceLineVisible: false, crosshairMarkerVisible: false });
-    s.setData(pts.map(p => ({ time: Math.floor(p.x / 1000), value: p.y })));
-  }
-  chart.timeScale().fitContent();
-  return chart;
-}
-
-function fillCard(card, item) {
-  const d = stockData[item.sym];
-  if (!d || !d.pts || d.pts.length < 2) {
-    card.querySelector('.cv').innerHTML =
-      `<div class="err">데이터 없음<br><small style="opacity:.6">아래 안내를 확인해 주세요</small></div>`;
-    return;
-  }
-  const isUp = d.price >= d.prev;
-  const pct = ((d.price - d.prev) / d.prev * 100).toFixed(2);
-  if (d.name && !item.name) item.name = d.name;
-  card.querySelector('.nm').textContent = item.name || d.name || '';
-  card.querySelector('.pr').textContent = d.price.toLocaleString('ko', { maximumFractionDigits: 2 });
-  const chEl = card.querySelector('.ch');
-  chEl.textContent = (isUp ? '▲ +' : '▼ ') + pct + '%';
-  chEl.className = 'ch ' + (isUp ? 'up' : 'dn');
-  const cvDiv = card.querySelector('.cv');
-  cvDiv.innerHTML = '';
-  destroyChart(item.sym);
-  requestAnimationFrame(() => { lwc[item.sym] = drawChart(cvDiv, d.pts, isUp); });
-}
-
-async function render() {
-  const grid = document.getElementById('grid');
-  grid.innerHTML = '';
-
-  const hasData = await loadDataJson();
-
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: AAPL · 005930.KS · ^KS11 · ^GSPC</p></div>`;
-    return;
-  }
-
-  if (!hasData) {
-    grid.innerHTML = `<div class="notice">
-      <strong>⚡ 데이터 초기화가 필요합니다</strong><br>
-      아직 주가 데이터 파일이 준비되지 않았습니다. 아래 순서로 한 번만 실행해 주세요:<br><br>
-      1. <a href="https://github.com/retireconomist/retireconomist/actions" target="_blank" style="color:var(--ac)">github.com/retireconomist/retireconomist/actions</a> 방문<br>
-      2. 왼쪽 목록에서 <strong>Update Stock Data</strong> 클릭<br>
-      3. 오른쪽 <strong>Run workflow</strong> 버튼 클릭 → <strong>Run workflow</strong> 확인<br>
-      4. 초록 체크가 뜨면 이 페이지를 새로고침 (Ctrl+Shift+R)<br><br>
-      이후에는 평일 하루 2회 자동으로 업데이트됩니다.
-    </div>`;
-    return;
-  }
-
-  list.forEach((item, i) => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div class="card-hd">
-        <div><div class="tk">${item.sym}</div><div class="nm">${item.name || ''}</div></div>
-        <div class="pr-box"><div class="pr">—</div><div class="ch" style="color:var(--mu)">—</div></div>
-        <button class="rm" onclick="removeS(${i})" title="제거">×</button>
+  <div class="card">
+    <div class="card-title">NVDA · NVIDIA</div>
+    <div class="widget-wrap">
+      <div class="tradingview-widget-container" style="height:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {"symbol":"NASDAQ:NVDA","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
+        </script>
       </div>
-      <div class="cv"><div class="spin">로딩 중…</div></div>
-    `;
-    grid.appendChild(card);
-    fillCard(card, item);
-  });
-}
+    </div>
+  </div>
 
-function addS() {
-  const inp = document.getElementById('inp');
-  const v = inp.value.trim();
-  if (!v) return;
-  const sym = /^\d{6}$/.test(v) ? v + '.KS' : v.toUpperCase();
-  if (list.some(s => s.sym === sym)) {
-    inp.style.borderColor = 'var(--dn)';
-    setTimeout(() => inp.style.borderColor = '', 1200);
-    return;
-  }
-  list.push({ sym, name: '' });
-  save(); inp.value = ''; render();
-}
+  <div class="card">
+    <div class="card-title">AAPL · Apple</div>
+    <div class="widget-wrap">
+      <div class="tradingview-widget-container" style="height:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {"symbol":"NASDAQ:AAPL","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
+        </script>
+      </div>
+    </div>
+  </div>
 
-function removeS(i) { list.splice(i, 1); save(); render(); }
+  <div class="card">
+    <div class="card-title">TSLA · Tesla</div>
+    <div class="widget-wrap">
+      <div class="tradingview-widget-container" style="height:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {"symbol":"NASDAQ:TSLA","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
+        </script>
+      </div>
+    </div>
+  </div>
 
-render();
-</script>
+  <div class="card">
+    <div class="card-title">SPY · S&amp;P 500 ETF</div>
+    <div class="widget-wrap">
+      <div class="tradingview-widget-container" style="height:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {"symbol":"AMEX:SPY","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">SPCX · Space Exploration ETF</div>
+    <div class="widget-wrap">
+      <div class="tradingview-widget-container" style="height:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {"symbol":"NASDAQ:SPCX","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">QQQ · NASDAQ 100 ETF</div>
+    <div class="widget-wrap">
+      <div class="tradingview-widget-container" style="height:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {"symbol":"NASDAQ:QQQ","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
+        </script>
+      </div>
+    </div>
+  </div>
+
+</main>
 </body>
 </html>
