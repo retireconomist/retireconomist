@@ -77,11 +77,8 @@ function save(list) {
 let list = load();
 
 function tvSymbol(raw) {
-  if (raw.includes(':')) return raw;
-  // known NYSE/AMEX tickers
-  const amex = ['SPY','IVV','VOO','GLD','SLV','TLT','IWM','XLF','XLK','EEM','VWO','AGG','BND','LQD','HYG','VNQ','DIA','XLE','XLV','XLU','XLB','XLI','XLP','XLY','XLRE','VTI','IEFA'];
-  if (amex.includes(raw.toUpperCase())) return 'AMEX:' + raw.toUpperCase();
-  return 'NASDAQ:' + raw.toUpperCase();
+  // TradingView auto-resolves to the most liquid exchange when no prefix given
+  return raw.trim().toUpperCase();
 }
 
 function createWidget(sym) {
