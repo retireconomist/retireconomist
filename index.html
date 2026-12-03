@@ -163,7 +163,7 @@ function render() {
     return;
   }
 
-  stocks.forEach(({ sym, name }) => {
+  stocks.forEach(({ sym, name }, i) => {
     const id = 'tv_' + (++uid);
     const card = document.createElement('div');
     card.className = 'card';
@@ -177,23 +177,26 @@ function render() {
     `;
     grid.appendChild(card);
 
-    new TradingView.widget({
-      container_id: id,
-      autosize: true,
-      symbol: sym,
-      interval: 'D',
-      timezone: 'Asia/Seoul',
-      theme: 'dark',
-      style: '1',
-      locale: 'kr',
-      enable_publishing: false,
-      allow_symbol_change: false,
-      withdateranges: true,
-      hide_top_toolbar: false,
-      hide_legend: true,
-      save_image: false,
-      range: '3M',
-    });
+    setTimeout(() => {
+      new TradingView.widget({
+        container_id: id,
+        width: '100%',
+        height: 300,
+        symbol: sym,
+        interval: 'D',
+        timezone: 'Asia/Seoul',
+        theme: 'dark',
+        style: '1',
+        locale: 'kr',
+        enable_publishing: false,
+        allow_symbol_change: false,
+        withdateranges: true,
+        hide_top_toolbar: false,
+        hide_legend: true,
+        save_image: false,
+        range: '3M',
+      });
+    }, i * 400);
   });
 }
 
