@@ -64,8 +64,46 @@ body { background: #0D1117; color: #C9D1D9; font-family: 'Inter', sans-serif; mi
 <main class="grid" id="grid"></main>
 
 <script>
-const DEFAULTS = ['NVDA','AAPL','TSLA','SPY','SPCX','QQQ'];
-const LS_KEY = 'us_stocks_v1';
+const DEFAULTS = ['NVDA','AAPL','TSLA','SPY','QQQ','SPCX','DXY','USDKRW','GOLD'];
+const LS_KEY = 'us_stocks_v2';
+
+// Symbols that need explicit exchange prefix in TradingView embed
+const SYM_MAP = {
+  // Indices / 지수
+  'DXY':    'TVC:DXY',
+  'VIX':    'TVC:VIX',
+  // Forex / 환율
+  'USDKRW': 'FX:USDKRW',
+  'EURUSD': 'FX:EURUSD',
+  'USDJPY': 'FX:USDJPY',
+  'USDCNY': 'FX:USDCNY',
+  'EURKRW': 'FX:EURKRW',
+  // Commodities / 원자재
+  'GOLD':   'TVC:GOLD',
+  'XAUUSD': 'TVC:GOLD',
+  'SILVER': 'TVC:SILVER',
+  'XAGUSD': 'TVC:SILVER',
+  'GC1!':   'COMEX:GC1!',
+  'GC1I':   'COMEX:GC1!',  // typo alias
+  'OIL':    'TVC:USOIL',
+  'USOIL':  'TVC:USOIL',
+  'CL1!':   'NYMEX:CL1!',
+};
+
+const LABELS = {
+  'DXY':    'DXY 달러지수',
+  'VIX':    'VIX 공포지수',
+  'USDKRW': 'USD/KRW 환율',
+  'EURUSD': 'EUR/USD',
+  'USDJPY': 'USD/JPY',
+  'GOLD':   'GOLD 금 현물',
+  'XAUUSD': 'GOLD 금 현물',
+  'GC1!':   'GC1! 금 선물',
+  'GC1I':   'GC1! 금 선물',
+  'SILVER': 'Silver 은',
+  'OIL':    'WTI 원유',
+  'USOIL':  'WTI 원유',
+};
 
 function load() {
   try { return JSON.parse(localStorage.getItem(LS_KEY)) || DEFAULTS; } catch { return DEFAULTS; }
@@ -77,8 +115,8 @@ function save(list) {
 let list = load();
 
 function tvSymbol(raw) {
-  // TradingView auto-resolves to the most liquid exchange when no prefix given
-  return raw.trim().toUpperCase();
+  const upper = raw.trim().toUpperCase();
+  return SYM_MAP[upper] || upper;
 }
 
 function createWidget(sym) {
@@ -127,7 +165,9 @@ function render() {
     card.className = 'card';
     const hd = document.createElement('div');
     hd.className = 'card-hd';
-    hd.innerHTML = `<span class="tk">${sym}</span><button class="rm" title="제거" onclick="removeStock(${i})">×</button>`;
+    const upper = sym.trim().toUpperCase();
+    const label = LABELS[upper] || sym;
+    hd.innerHTML = `<span class="tk">${label}</span><button class="rm" title="제거" onclick="removeStock(${i})">×</button>`;
     card.appendChild(hd);
     card.appendChild(createWidget(sym));
     grid.appendChild(card);
