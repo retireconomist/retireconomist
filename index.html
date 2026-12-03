@@ -88,7 +88,8 @@ const charts = {};
 function save() { try { localStorage.setItem('re_v2', JSON.stringify(list)); } catch {} }
 
 async function fetch_yf(sym) {
-  const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=3mo`;
+  const api = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=3mo`;
+  const url = `https://corsproxy.io/?url=${encodeURIComponent(api)}`;
   const r = await fetch(url);
   if (!r.ok) throw new Error(r.status);
   const j = await r.json();
