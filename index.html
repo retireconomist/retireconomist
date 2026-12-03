@@ -4,112 +4,161 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RetirEconomist · US Market</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Mono:wght@700&display=swap">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #0D1117; color: #C9D1D9; font-family: 'Inter', sans-serif; min-height: 100vh; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0D1117; color: #C9D1D9; font-family: 'Inter', sans-serif; min-height: 100vh; font-size: 13px; }
 .hd {
-  background: rgba(13,17,23,.95); border-bottom: 1px solid #30363D;
-  padding: 0 24px; height: 52px;
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(13,17,23,.95); backdrop-filter: blur(14px);
+  border-bottom: 1px solid #30363D;
+  padding: 0 24px; height: 54px;
   display: flex; align-items: center; gap: 12px;
-  position: sticky; top: 0; z-index: 10;
 }
-.logo { font-family: 'Space Mono', monospace; font-size: 13px; color: #58A6FF; letter-spacing: .05em; }
-.sub  { font-size: 11px; color: #7D8590; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-  gap: 16px;
-  padding: 20px 24px;
+.logo { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: #58A6FF; flex-shrink: 0; letter-spacing: .05em; }
+.row { display: flex; gap: 7px; flex: 1; max-width: 380px; }
+.row input {
+  flex: 1; min-width: 0; background: #21262D; border: 1px solid #30363D;
+  border-radius: 6px; padding: 6px 10px; color: #C9D1D9;
+  font-family: 'Space Mono', monospace; font-size: 11px; outline: none;
+  transition: border-color .15s;
 }
+.row input:focus { border-color: #58A6FF; }
+.row input::placeholder { color: #7D8590; }
+.btn { flex-shrink: 0; background: #58A6FF; color: #000; font-size: 11px; font-weight: 700; border: none; border-radius: 6px; padding: 6px 13px; cursor: pointer; }
+.btn:hover { opacity: .8; }
+.nav-link {
+  margin-left: auto; font-size: 11px; font-weight: 600; white-space: nowrap;
+  color: #3FB950; text-decoration: none;
+  border: 1px solid #3FB950; border-radius: 5px; padding: 4px 10px;
+}
+.nav-link:hover { background: rgba(63,185,80,.12); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px; padding: 18px 24px; }
 .card { background: #161B22; border: 1px solid #30363D; border-radius: 10px; overflow: hidden; }
-.card-title { padding: 10px 14px; font-size: 12px; font-weight: 600; color: #7D8590; border-bottom: 1px solid #21262D; }
-.widget-wrap { height: 220px; }
+.card-hd { display: flex; align-items: center; padding: 9px 12px; border-bottom: 1px solid #21262D; gap: 8px; }
+.tk { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; color: #58A6FF; flex: 1; letter-spacing: .03em; }
+.rm { background: none; border: none; color: #7D8590; cursor: pointer; font-size: 17px; padding: 1px 5px; border-radius: 4px; opacity: .5; transition: color .15s; }
+.rm:hover { color: #F85149; opacity: 1; }
+.widget-wrap { height: 300px; }
+.tradingview-widget-container { height: 100%; width: 100%; }
+.tradingview-widget-container__widget { height: 100%; width: 100%; }
+.empty { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: #7D8590; }
+.empty h2 { font-size: 17px; margin-bottom: 8px; color: #C9D1D9; }
 @media (max-width: 600px) {
-  .grid { grid-template-columns: 1fr; padding: 12px 14px; gap: 12px; }
+  .hd { padding: 0 14px; height: auto; flex-wrap: wrap; padding-block: 10px; gap: 8px; }
+  .grid { grid-template-columns: 1fr; padding: 12px 14px; gap: 10px; }
+  .nav-link { font-size: 10px; }
 }
 </style>
 </head>
 <body>
 <header class="hd">
-  <span class="logo">RETIRECONOMIST</span>
-  <span class="sub">US Market · TradingView</span>
+  <div class="logo">RETIRECONOMIST</div>
+  <div class="row">
+    <input id="inp" type="text" autocomplete="off" placeholder="NVDA · MSFT · AMEX:SPY"
+      onkeydown="if(event.key==='Enter')addStock()">
+    <button class="btn" onclick="addStock()">+ 추가</button>
+  </div>
+  <a href="kr.html" class="nav-link">한국 주식 →</a>
 </header>
-<main class="grid">
+<main class="grid" id="grid"></main>
 
-  <div class="card">
-    <div class="card-title">NVDA · NVIDIA</div>
-    <div class="widget-wrap">
-      <div class="tradingview-widget-container" style="height:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {"symbol":"NASDAQ:NVDA","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
-        </script>
-      </div>
-    </div>
-  </div>
+<script>
+const DEFAULTS = ['NVDA','AAPL','TSLA','SPY','SPCX','QQQ'];
+const LS_KEY = 'us_stocks_v1';
 
-  <div class="card">
-    <div class="card-title">AAPL · Apple</div>
-    <div class="widget-wrap">
-      <div class="tradingview-widget-container" style="height:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {"symbol":"NASDAQ:AAPL","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
-        </script>
-      </div>
-    </div>
-  </div>
+function load() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || DEFAULTS; } catch { return DEFAULTS; }
+}
+function save(list) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch {}
+}
 
-  <div class="card">
-    <div class="card-title">TSLA · Tesla</div>
-    <div class="widget-wrap">
-      <div class="tradingview-widget-container" style="height:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {"symbol":"NASDAQ:TSLA","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
-        </script>
-      </div>
-    </div>
-  </div>
+let list = load();
 
-  <div class="card">
-    <div class="card-title">SPY · S&amp;P 500 ETF</div>
-    <div class="widget-wrap">
-      <div class="tradingview-widget-container" style="height:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {"symbol":"AMEX:SPY","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
-        </script>
-      </div>
-    </div>
-  </div>
+function tvSymbol(raw) {
+  if (raw.includes(':')) return raw;
+  // known NYSE/AMEX tickers
+  const amex = ['SPY','IVV','VOO','GLD','SLV','TLT','QQQ','IWM','XLF','XLK','EEM','VWO','AGG','BND','LQD','HYG','VNQ','DIA','XLE','XLV','XLU','XLB','XLI','XLP','XLY','XLRE','VTI','IEFA','ARKK','ARKG','ARKW','ARKF','ARKQ'];
+  if (amex.includes(raw.toUpperCase())) return 'AMEX:' + raw.toUpperCase();
+  return 'NASDAQ:' + raw.toUpperCase();
+}
 
-  <div class="card">
-    <div class="card-title">SPCX · Space Exploration ETF</div>
-    <div class="widget-wrap">
-      <div class="tradingview-widget-container" style="height:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {"symbol":"NASDAQ:SPCX","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
-        </script>
-      </div>
-    </div>
-  </div>
+function createWidget(sym) {
+  const cfg = {
+    autosize: true,
+    symbol: tvSymbol(sym),
+    interval: "D",
+    timezone: "America/New_York",
+    theme: "dark",
+    style: "1",
+    locale: "en",
+    range: "3M",
+    hide_top_toolbar: true,
+    hide_legend: true,
+    allow_symbol_change: false,
+    save_image: false,
+    calendar: false,
+    support_host: "https://www.tradingview.com"
+  };
+  const wrap = document.createElement('div');
+  wrap.className = 'widget-wrap';
+  const container = document.createElement('div');
+  container.className = 'tradingview-widget-container';
+  const widget = document.createElement('div');
+  widget.className = 'tradingview-widget-container__widget';
+  const script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  script.async = true;
+  script.textContent = JSON.stringify(cfg);
+  container.appendChild(widget);
+  container.appendChild(script);
+  wrap.appendChild(container);
+  return wrap;
+}
 
-  <div class="card">
-    <div class="card-title">QQQ · NASDAQ 100 ETF</div>
-    <div class="widget-wrap">
-      <div class="tradingview-widget-container" style="height:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {"symbol":"NASDAQ:QQQ","width":"100%","height":"220","locale":"en","dateRange":"3M","colorTheme":"dark","isTransparent":true,"autosize":false,"largeChartUrl":"","noTimeScale":false}
-        </script>
-      </div>
-    </div>
-  </div>
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty"><h2>종목을 추가해 보세요</h2><p>예: NVDA · AAPL · TSLA · AMEX:SPY</p></div>';
+    return;
+  }
+  list.forEach((sym, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const hd = document.createElement('div');
+    hd.className = 'card-hd';
+    hd.innerHTML = `<span class="tk">${sym}</span><button class="rm" title="제거" onclick="removeStock(${i})">×</button>`;
+    card.appendChild(hd);
+    card.appendChild(createWidget(sym));
+    grid.appendChild(card);
+  });
+}
 
-</main>
+function addStock() {
+  const inp = document.getElementById('inp');
+  const v = inp.value.trim().toUpperCase();
+  if (!v) return;
+  if (list.map(s => s.toUpperCase()).includes(v)) {
+    inp.style.borderColor = '#F85149';
+    setTimeout(() => inp.style.borderColor = '', 1200);
+    return;
+  }
+  list.push(v);
+  save(list);
+  inp.value = '';
+  render();
+}
+
+function removeStock(i) {
+  list.splice(i, 1);
+  save(list);
+  render();
+}
+
+render();
+</script>
 </body>
 </html>
